@@ -1,14 +1,15 @@
 # Alltags-Agent
 
-Fünf kleine Helfer für deinen Alltag, die im Terminal laufen. Du schreibst ganz normal mit ihnen, und sie führen echte Listen für dich: Einkauf, Termine, Budget und Haushalt. Die Listen werden auf deinem eigenen Rechner gespeichert. Für das Gespräch nutzen die Agenten Claude von Anthropic.
+Sechs kleine Helfer für deinen Alltag, die im Terminal laufen. Du schreibst ganz normal mit ihnen, und sie führen echte Listen für dich: Einkauf, Termine, Budget, Haushalt und ToDos. Die Listen werden auf deinem eigenen Rechner gespeichert. Für das Gespräch nutzen die Agenten Claude von Anthropic.
 
 | Agent | Wofür |
 |---|---|
-| **butler** (Standard) | Dein Allrounder. Sag „Guten Morgen“ und du bekommst dein Tagesbriefing: heutige Termine, Einkaufsliste, Budgetstand, fällige Haushaltsaufgaben und deine Top 3 des Tages. |
+| **butler** (Standard) | Dein Allrounder. Sag „Guten Morgen“ und du bekommst dein Tagesbriefing: heutige Termine, Einkaufsliste, Budgetstand, fällige Haushaltsaufgaben, offene ToDos und deine Top 3 des Tages. |
 | **kueche** | Einkaufsliste, Kochideen, fehlende Zutaten direkt auf die Liste. |
 | **termine** | Termine eintragen, anzeigen, löschen. Versteht auch „nächsten Dienstag“. |
 | **budget** | Monatsbudget festlegen, Ausgaben eintragen, sehen was übrig ist. |
 | **haushalt** | Einmalige und wiederkehrende Aufgaben, z. B. „Blumen gießen alle 3 Tage“. |
+| **merker** | Merkt sich alle deine ToDos, bis du sie abgehakt hast. Du kannst ihm auch eine ganze Liste auf einmal schicken. |
 
 Alle Agenten teilen sich dieselben Listen. Was du dem Küchen-Agenten sagst, sieht also auch der Butler.
 
@@ -94,6 +95,17 @@ Schreib einfach los, zum Beispiel:
 - „Mein Monatsbudget sind 600 Euro. Ich habe heute 23,80 für Lebensmittel ausgegeben“
 - „Erinnere mich, alle 7 Tage den Müll rauszubringen“
 
+Mit dem Merker (`python -m alltags_agent merker`) kannst du einfach eine Liste einfügen:
+
+```
+Merk dir:
+- Steuererklärung abgeben
+- Reifen wechseln lassen
+- Geburtstagsgeschenk für Anna
+```
+
+Er gibt jedem ToDo eine Nummer. Wenn etwas erledigt ist, schreib z. B. „Reifen sind erledigt“ oder „Nr. 2 ist erledigt“.
+
 ---
 
 ## Befehle
@@ -102,10 +114,11 @@ Diese Befehle funktionieren auch **ohne** API-Schlüssel:
 
 | Befehl | Was passiert |
 |---|---|
-| `/agenten` | zeigt alle fünf Agenten |
-| `/agent kueche` | wechselt zum Küchen-Agenten (oder `butler`, `termine`, `budget`, `haushalt`) |
+| `/agenten` | zeigt alle Agenten |
+| `/agent kueche` | wechselt zum Küchen-Agenten (oder `butler`, `termine`, `budget`, `haushalt`, `merker`) |
 | `/briefing` | zeigt sofort das Tagesbriefing |
 | `/listen` | zeigt alle Listen auf einmal |
+| `/todos` | zeigt deine offenen ToDos |
 | `/hilfe` | zeigt die Hilfe |
 | `/ende` | beendet das Programm |
 
@@ -152,7 +165,7 @@ Die Tests prüfen alle Werkzeuge und brauchen weder Internet noch API-Schlüssel
 Aufbau:
 
 - `alltags_agent/speicher.py`: liest und schreibt die JSON-Datei
-- `alltags_agent/werkzeuge.py`: die Werkzeuge (Einkauf, Termine, Budget, Haushalt, Tagesbriefing)
-- `alltags_agent/agenten.py`: die fünf Agenten und welche Werkzeuge sie dürfen
+- `alltags_agent/werkzeuge.py`: die Werkzeuge (Einkauf, Termine, Budget, Haushalt, ToDos, Tagesbriefing)
+- `alltags_agent/agenten.py`: die sechs Agenten und welche Werkzeuge sie dürfen
 - `alltags_agent/chat.py`: das Gespräch mit Claude über die Messages-API mit Werkzeugen
 - `alltags_agent/__main__.py`: das Terminal-Programm

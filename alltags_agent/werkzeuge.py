@@ -201,6 +201,47 @@ class Werkzeuge:
             zeilen.append(f"- Nr. {a['id']}: {a['titel']} (fällig {wann})")
         return "Haushaltsaufgaben:\n" + "\n".join(zeilen)
 
+    # ------------------------------------------------------------ Merker (ToDos)
+    def todos_hinzufuegen(self, eintraege: list[str]) -> str:
+        neue = [e.strip() for e in eintraege if e and e.strip()]
+        if not neue:
+            raise WerkzeugFehler("Bitte mindestens ein ToDo nennen.")
+        daten = self.speicher.laden()
+        vorhandene = {t["text"].lower() for t in daten["todos"]}
+        zeilen = []
+        for text in neue:
+            if text.lower() in vorhandene:
+                zeilen.append(f"- '{text}' steht schon auf der Liste")
+                continue
+            nummer = self.speicher.neue_id(daten)
+            daten["todos"].append({"id": nummer, "text": text, "seit": self.heute().isoformat()})
+            vorhandene.add(text.lower())
+            zeilen.append(f"- Nr. {nummer}: {text}")
+        self.speicher.speichern(daten)
+        return "Gemerkt:\n" + "\n".join(zeilen)
+
+    def todo_erledigt(self, nummer: int) -> str:
+        daten = self.speicher.laden()
+        for todo in daten["todos"]:
+            if todo["id"] == int(nummer):
+                daten["todos"].remove(todo)
+                self.speicher.speichern(daten)
+                offen = len(daten["todos"])
+                return f"'{todo['text']}' abgehakt. Noch offen: {offen}."
+        raise WerkzeugFehler(f"Ein ToDo mit der Nummer {nummer} gibt es nicht.")
+
+    def todos_anzeigen(self) -> str:
+        todos = self.speicher.laden()["todos"]
+        if not todos:
+            return "Keine offenen ToDos."
+        zeilen = []
+        for t in todos:
+            seit = date.fromisoformat(t["seit"])
+            tage = (self.heute() - seit).days
+            alter = f" (seit {tage} Tagen)" if tage >= 1 else ""
+            zeilen.append(f"- Nr. {t['id']}: {t['text']}{alter}")
+        return f"Offene ToDos ({len(todos)}):\n" + "\n".join(zeilen)
+
     # ------------------------------------------------------------ Tagesziele
     def tagesziele_setzen(self, ziele: list[str]) -> str:
         ziele = [z.strip() for z in ziele if z and z.strip()][:3]
@@ -223,6 +264,7 @@ class Werkzeuge:
         teile.append(self.einkaufsliste_anzeigen())
         teile.append("Budget: " + self.budget_stand())
         teile.append(self.aufgaben_anzeigen(nur_faellige=True))
+        teile.append(self.todos_anzeigen())
         ziele = self._tagesziele_heute()
         if ziele:
             teile.append("Top 3 des Tages:\n" + "\n".join(f"{i}. {z}" for i, z in enumerate(ziele, 1)))
@@ -310,12 +352,24 @@ WERKZEUG_BESCHREIBUNGEN: dict[str, dict[str, Any]] = {
         "description": "Zeigt Haushaltsaufgaben (standardmäßig nur die fälligen).",
         "input_schema": _schema({"nur_faellige": {"type": "boolean"}}, []),
     },
+    "todos_hinzufuegen": {
+        "description": "Merkt sich ein oder mehrere ToDos, bis sie abgehakt werden. Eine Aufzählung als einzelne Einträge übergeben.",
+        "input_schema": _schema({"eintraege": {"type": "array", "items": _TEXT}}, ["eintraege"]),
+    },
+    "todo_erledigt": {
+        "description": "Hakt ein ToDo über seine Nummer ab und entfernt es von der Liste.",
+        "input_schema": _schema({"nummer": {"type": "integer"}}, ["nummer"]),
+    },
+    "todos_anzeigen": {
+        "description": "Zeigt alle offenen ToDos mit Nummer.",
+        "input_schema": _schema({}, []),
+    },
     "tagesziele_setzen": {
         "description": "Speichert bis zu drei wichtigste Ziele für heute (Top 3 des Tages).",
         "input_schema": _schema({"ziele": {"type": "array", "items": _TEXT, "maxItems": 3}}, ["ziele"]),
     },
     "tagesbriefing": {
-        "description": "Erstellt das Tagesbriefing: heutige Termine, Einkaufsliste, Budgetstand, fällige Aufgaben, Top 3.",
+        "description": "Erstellt das Tagesbriefing: heutige Termine, Einkaufsliste, Budgetstand, fällige Aufgaben, offene ToDos, Top 3.",
         "input_schema": _schema({}, []),
     },
 }

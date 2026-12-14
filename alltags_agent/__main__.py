@@ -14,6 +14,7 @@ Befehle (funktionieren auch ohne API-Schlüssel):
   /agent NAME       zu einem anderen Agenten wechseln, z. B. /agent kueche
   /briefing         Tagesbriefing anzeigen
   /listen           alle Listen anzeigen
+  /todos            offene ToDos anzeigen
   /hilfe            diese Hilfe
   /ende             Programm beenden
 Alles andere schreibst du einfach ganz normal an den Agenten.
@@ -31,6 +32,7 @@ def listen_text(werkzeuge: Werkzeuge) -> str:
             werkzeuge.termine_anzeigen(tage=30),
             werkzeuge.budget_stand(),
             werkzeuge.aufgaben_anzeigen(nur_faellige=False),
+            werkzeuge.todos_anzeigen(),
         ]
     )
 
@@ -77,6 +79,8 @@ def main(argv: list[str] | None = None) -> int:
             print(agenten_text())
         elif befehl == "/briefing":
             print(werkzeuge.tagesbriefing())
+        elif befehl == "/todos":
+            print(werkzeuge.todos_anzeigen())
         elif befehl == "/listen":
             print(listen_text(werkzeuge))
         elif befehl == "/agent":

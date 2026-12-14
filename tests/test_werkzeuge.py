@@ -89,6 +89,21 @@ def test_tagesbriefing(wz):
     assert "zu viel" not in briefing
 
 
+def test_merker_todos(wz, tmp_path):
+    assert "Keine offenen ToDos" in wz.todos_anzeigen()
+    antwort = wz.todos_hinzufuegen(["Steuererklärung", "Reifen wechseln", " ", "steuererklärung"])
+    assert "Nr. 1: Steuererklärung" in antwort and "schon auf der Liste" in antwort
+    # ToDos bleiben, auch über Tage und Neustarts hinweg
+    spaeter = Werkzeuge(Speicher(tmp_path), heute=lambda: date(2026, 12, 20))
+    liste = spaeter.todos_anzeigen()
+    assert "Offene ToDos (2)" in liste and "seit 6 Tagen" in liste
+    assert "Noch offen: 1" in spaeter.todo_erledigt(1)
+    assert "Steuererklärung" not in spaeter.todos_anzeigen()
+    _, fehler = spaeter.ausfuehren("todo_erledigt", {"nummer": 99})
+    assert fehler
+    assert "Reifen wechseln" in spaeter.tagesbriefing()
+
+
 def test_kaputte_datei_wird_gesichert(tmp_path):
     (tmp_path / "daten.json").write_text("{kaputt", encoding="utf-8")
     wz = Werkzeuge(Speicher(tmp_path))
@@ -97,7 +112,7 @@ def test_kaputte_datei_wird_gesichert(tmp_path):
 
 
 def test_alle_agenten_haben_gueltige_werkzeuge(wz):
-    assert set(AGENTEN) == {"butler", "kueche", "termine", "budget", "haushalt"}
+    assert set(AGENTEN) == {"butler", "kueche", "termine", "budget", "haushalt", "merker"}
     for agent in AGENTEN.values():
         for definition in werkzeug_definitionen(agent.werkzeuge):
             assert definition["name"] in WERKZEUG_BESCHREIBUNGEN

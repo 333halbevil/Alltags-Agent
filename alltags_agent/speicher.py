@@ -22,6 +22,7 @@ def leere_daten() -> dict[str, Any]:
         "ausgaben": [],
         "monatsbudget": None,
         "aufgaben": [],
+        "todos": [],
         "tagesziele": {"datum": None, "ziele": []},
         "naechste_id": 1,
     }
