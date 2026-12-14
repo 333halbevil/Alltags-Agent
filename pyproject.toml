@@ -1,0 +1,18 @@
+[project]
+name = "alltags-agent"
+version = "0.1.0"
+description = "Fünf Alltags-Agenten im Terminal: Butler, Küche, Termine, Budget, Haushalt"
+requires-python = ">=3.10"
+dependencies = ["anthropic>=2.21.0"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+alltags-agent = "alltags_agent.__main__:main"
+
+[tool.setuptools]
+packages = ["alltags_agent"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
